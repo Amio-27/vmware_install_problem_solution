@@ -1,0 +1,38 @@
+before  you can run vmware, several modules must be compiled and loaded into the running kernel
+
+
+Step 1 — Make sure build tools and kernel headers are installed
+
+sudo apt update
+sudo apt install -y build-essential dkms git linux-headers-$(uname -r)
+
+This installs the compiler toolchain, DKMS, Git, and the exact Linux headers for your current running kernel.
+
+Step 2 — Backup the original VMware module source tarballs
+
+Go to VMware’s module source directory and create a backup copy:
+
+cd /usr/lib/vmware/modules/source
+sudo cp -av vmmon.tar vmnet.tar /root/
+
+This keeps the original vmmon.tar and vmnet.tar safe in /root/ so you can restore them if needed.
+
+Step 3 — Download patched VMware host modules (Workstation 17.6.4)
+
+cd /tmp
+git clone https://github.com/Technogeezer50/vmware-host-modules.git
+cd vmware-host-modules
+git checkout workstation-17.6.4
+
+This repo contains updated vmmon and vmnet sources that are more compatible with newer Linux kernels.
+
+Step 4 — Create new tarballs and replace VMware’s originals, then rebuild modules
+
+Create new tar files and copy them into VMware’s source directory:
+
+tar -cf vmmon.tar vmmon-only
+tar -cf vmnet.tar vmnet-only
+sudo cp -v vmmon.tar vmnet.tar /usr/lib/vmware/modules/source/
+sudo vmware-modconfig --console --install-all
+
+This replaces VMware’s default module sources and rebuilds/installs the kernel modules.
